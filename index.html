@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0E14">
 <title>Dumbbell Run — The Trainer Page</title>
 <meta name="robots" content="noindex">
 </head>
@@ -299,7 +300,42 @@
 
   @media (prefers-reduced-motion: reduce){
     .ticker.pop{animation:none}
-    .card:hover{transform:none}
+  }
+
+  /* ---------- phone layout: everything fits one screen, no page scroll ---------- */
+  @media (max-width:520px){
+    html, body{height:100dvh; overflow:hidden; overscroll-behavior:none}
+    .hall{
+      height:100dvh;
+      padding:6px 0 calc(6px + env(safe-area-inset-bottom));
+      gap:7px;
+      justify-content:center;
+    }
+    .eyebrow{font-size:9px; letter-spacing:.16em}
+    .gametitle{font-size:24px}
+    .icon-btn{width:32px; height:32px; border-radius:7px}
+    .icon-btn svg{width:15px; height:15px}
+    .hud{padding:7px 10px; gap:8px 12px; border-radius:9px}
+    .stat{min-width:52px}
+    .lbl{font-size:8px; letter-spacing:.12em}
+    .num{font-size:16px}
+    .grip{flex:1 1 84px; min-width:84px; gap:3px}
+    .bar{height:6px}
+    .life{width:17px; height:11px}
+    .chip{font-size:9px; padding:5px 8px 4px}
+    .stage{flex:none; margin:0 auto}
+    .ticker{min-height:28px; font-size:9px; padding:8px 8px 6px; line-height:1.4}
+    .pad{
+      grid-template-columns:repeat(4, minmax(0, 1fr));
+      grid-template-rows:46px;
+      gap:6px; width:100%; max-width:340px; margin:0 auto;
+    }
+    .pad .left{grid-column:1; grid-row:1}
+    .pad .up{grid-column:2; grid-row:1}
+    .pad .down{grid-column:3; grid-row:1}
+    .pad .right{grid-column:4; grid-row:1}
+    .pad button{font-size:15px}
+    .foot{display:none}
   }
 </style>
 
@@ -1869,10 +1905,33 @@ function frame(now){
   draw();
   requestAnimationFrame(frame);
 }
+/* phone: size the square stage from the height the other bars leave over */
+const hallEl = document.querySelector('.hall');
+function fitStage(){
+  if (window.innerWidth > 520){ stage.style.width = ''; return; }
+  const cs = getComputedStyle(hallEl);
+  const gap = parseFloat(cs.rowGap) || 0;
+  let used = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+  let visible = 0;
+  for (const el of hallEl.children){
+    if (el.offsetParent === null) continue;
+    visible++;
+    if (el !== stage) used += el.offsetHeight;
+  }
+  used += gap * Math.max(0, visible - 1);
+  const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  const size = Math.max(200, Math.min(hallEl.clientWidth, vh - used));
+  stage.style.width = size + 'px';
+}
+addEventListener('resize', fitStage);
+if (window.visualViewport) window.visualViewport.addEventListener('resize', fitStage);
+
 buildLanes(); buildMembers();
 for (let i=0;i<3;i++) spawnJumper();
 buildLegend();
 syncHud(); syncGrip();
+fitStage();
+setTimeout(fitStage, 60); setTimeout(fitStage, 400);
 if (document.fonts && document.fonts.load){
   document.fonts.load('10px "Press Start 2P"').then(() => { floorCanvas = null; });
 }
