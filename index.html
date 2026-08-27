@@ -336,14 +336,14 @@
     .fmedia{max-width:230px}
     .ticker{min-height:28px; font-size:9px; padding:8px 8px 6px; line-height:1.4}
     .pad{
-      grid-template-columns:repeat(4, minmax(0, 1fr));
-      grid-template-rows:46px;
-      gap:6px; width:100%; max-width:340px; margin:0 auto;
+      grid-template-columns:repeat(3, 72px);
+      grid-template-rows:repeat(2, 48px);
+      gap:6px; width:auto; margin:0 auto;
     }
-    .pad .left{grid-column:1; grid-row:1}
     .pad .up{grid-column:2; grid-row:1}
-    .pad .down{grid-column:3; grid-row:1}
-    .pad .right{grid-column:4; grid-row:1}
+    .pad .left{grid-column:1; grid-row:2}
+    .pad .down{grid-column:2; grid-row:2}
+    .pad .right{grid-column:3; grid-row:2}
     .pad button{font-size:15px}
     .foot{display:none}
   }
