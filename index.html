@@ -120,10 +120,15 @@
   .ov-title{font-size:clamp(30px,7vw,52px); font-weight:900; line-height:.92; text-transform:uppercase; text-wrap:balance}
   .ov-sub{font-size:15px; font-weight:400; color:var(--mist); line-height:1.5; max-width:40ch; text-wrap:balance}
   .ov-sub b{font-weight:700; color:#fff}
-  .legend{display:flex; flex-direction:column; gap:8px; margin:2px 0}
-  .legend-row{display:flex; align-items:center; gap:10px; font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--ash)}
-  .legend-row canvas{height:26px; width:auto; image-rendering:pixelated; flex:none}
-  .legend-row em{font-style:normal; color:var(--mist)}
+  .hero-shot{
+    height:min(34vh, 300px); aspect-ratio:3/4;
+    border:2px solid var(--red); border-radius:14px; overflow:hidden;
+    background:#0D1622; display:grid; place-items:center;
+    box-shadow:0 0 0 1px rgba(198,1,1,.4), 0 18px 50px rgba(198,1,1,.26), 0 10px 30px rgba(0,0,0,.5);
+  }
+  .hero-shot video, .hero-shot img{width:100%; height:100%; object-fit:cover; display:block}
+  .hero-shot canvas{width:64%; image-rendering:pixelated}
+  .hero-tag{margin-top:-15px; position:relative; z-index:2}
   .cta{
     background:var(--red); color:#fff;
     font-size:15px; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
@@ -324,6 +329,11 @@
     .life{width:17px; height:11px}
     .chip{font-size:9px; padding:5px 8px 4px}
     .stage{flex:none; margin:0 auto}
+    /* menus take the whole phone screen instead of the square field */
+    .overlay{position:fixed; inset:0; border-radius:0; padding:16px 14px; z-index:40}
+    .ov-inner{gap:12px}
+    .ov-title{font-size:clamp(26px,8vw,40px)}
+    .fmedia{max-width:230px}
     .ticker{min-height:28px; font-size:9px; padding:8px 8px 6px; line-height:1.4}
     .pad{
       grid-template-columns:repeat(4, minmax(0, 1fr));
@@ -368,13 +378,14 @@
   <div class="stage" id="stage">
     <canvas id="cv" class="game" width="676" height="676"></canvas>
 
-    <!-- TITLE -->
+    <!-- TITLE: Steph's hero splash -->
     <div class="overlay" id="ovTitle">
       <div class="ov-inner">
+        <div class="hero-shot" id="heroShot"></div>
+        <div class="hero-tag"><span class="fchip">Steph · GM</span></div>
         <span class="ov-eyebrow">The Trainer Page presents</span>
         <h2 class="ov-title">Dumbbell Run</h2>
-        <p class="ov-sub"><b>Steph called for heavier bells. Again.</b> Carry them across the floor, hand them off, come back for more.</p>
-        <div class="legend" id="legendRows"></div>
+        <p class="ov-sub"><b>"Members need dumbbells. Bring them over."</b> Every trip, the bells get heavier. Don't get flattened.</p>
         <div class="btnrow">
           <button class="cta" id="btnStart">Pick your trainer</button>
           <button class="ghost" id="btnHow">How to play</button>
@@ -472,7 +483,7 @@
     </div>
   </div>
 
-  <div class="ticker" id="ticker" aria-live="polite"><span class="tag" id="tickTag">STEPH:</span>&nbsp;<span id="tickText">GRAB THE 15s.</span></div>
+  <div class="ticker" id="ticker" aria-live="polite"><span class="tag" id="tickTag">STEPH:</span>&nbsp;<span id="tickText">MEMBERS NEED DUMBBELLS. BRING THEM OVER.</span></div>
 
   <div class="pad" aria-hidden="true">
     <button class="up" data-dir="up">▲</button>
@@ -1195,6 +1206,8 @@ function renderSelect(){
   $('featName').textContent = tr.name;
   $('featChip').textContent = tr.chipTag;
   $('featBlurb').textContent = tr.blurb;
+  hCarry.textContent = `${tr.name.toUpperCase()} · ${tr.startW}s`;
+  hCarry.classList.remove('free');
   const st = $('featStats');
   st.innerHTML = '';
   [['Speed', tr.stats.spd, tr.notes.spd], ['Load', tr.stats.load, tr.notes.load], ['Grip', tr.stats.grip, tr.notes.grip]]
@@ -1420,27 +1433,6 @@ function slideNext(){
   G.slideIdx++; renderSlide(); sfx.ui();
 }
 function slidePrev(){ if (G.slideIdx > 0){ G.slideIdx--; renderSlide(); sfx.ui(); } }
-
-/* ============================== title legend ============================== */
-function buildLegend(){
-  const wrap = $('legendRows');
-  const items = [
-    { c: (() => { const s = spriteCanvas('sled','','',paletteFor({})); const cc=document.createElement('canvas'); cc.width=52; cc.height=26; const g=cc.getContext('2d'); g.imageSmoothingEnabled=false; g.drawImage(s,0,0,52,24); return cc; })(),
-      t:'Sled pushes', d:'— coming through' },
-    { c: (() => { const s = spriteCanvas('person','lunge','bun',paletteFor({skin:SKINS[1],hair:HAIRS[3],top:NPC_TOPS[1],pants:NPC_PANTS[0]})); const cc=document.createElement('canvas'); cc.width=32; cc.height=26; const g=cc.getContext('2d'); g.imageSmoothingEnabled=false; g.drawImage(s,4,-6,24,32); return cc; })(),
-      t:'Walking lunges', d:'— slow. Relentless.' },
-    { c: (() => { const s = spriteCanvas('person','air','short',paletteFor({skin:SKINS[3],hair:HAIRS[0],top:NPC_TOPS[3],pants:NPC_PANTS[1]})); const cc=document.createElement('canvas'); cc.width=32; cc.height=26; const g=cc.getContext('2d'); g.imageSmoothingEnabled=false; g.drawImage(s,4,-2,24,32); return cc; })(),
-      t:'Broad jump burpees', d:'— airborne. Anywhere.' }
-  ];
-  items.forEach(it => {
-    const row = document.createElement('div'); row.className = 'legend-row';
-    row.appendChild(it.c);
-    const em = document.createElement('em'); em.textContent = it.t;
-    row.appendChild(em);
-    row.appendChild(document.createTextNode(' ' + it.d));
-    wrap.appendChild(row);
-  });
-}
 
 /* ============================== input ============================== */
 const DIRS = { up:[0,-1], down:[0,1], left:[-1,0], right:[1,0] };
@@ -1928,7 +1920,7 @@ if (window.visualViewport) window.visualViewport.addEventListener('resize', fitS
 
 buildLanes(); buildMembers();
 for (let i=0;i<3;i++) spawnJumper();
-buildLegend();
+mountMedia($('heroShot'), 'steph', STEPH_SPRITE);
 syncHud(); syncGrip();
 fitStage();
 setTimeout(fitStage, 60); setTimeout(fitStage, 400);
